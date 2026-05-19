@@ -3,7 +3,6 @@ import glob
 import pandas as pd
 from sqlalchemy import create_engine
 
-# Connessione al database PostgreSQL locale di Docker
 DATABASE_URL = "postgresql://ae_interview:password@db:5432/analytics_db"
 engine = create_engine(DATABASE_URL)
 
@@ -16,7 +15,6 @@ def ingest_companies():
     
     df = pd.concat([pd.read_csv(f) for f in company_files], ignore_index=True)
     
-    # --- AGGIUNGI QUESTA RIGA PER TRASFORMARE LE COLONNE IN MINUSCOLO ---
     df.columns = df.columns.str.lower()
     
     df.to_sql("raw_companies", engine, if_exists="replace", index=False)
@@ -38,8 +36,6 @@ def ingest_events():
         return
         
     df_events = pd.concat(all_dfs, ignore_index=True)
-    
-    # --- AGGIUNGI QUESTA RIGA PER TRASFORMARE LE COLONNE IN MINUSCOLO ---
     df_events.columns = df_events.columns.str.lower()
     
     if 'timestamp' in df_events.columns:
@@ -50,7 +46,6 @@ def ingest_events():
 
 
 if __name__ == "__main__":
-    # Forziamo la creazione dello schema 'main' prima dell'ingestion
     import glob
     print("Company files found:", glob.glob("input/country_and_industry/*.csv"))
     print("Event files found:", glob.glob("input/events/**/*.csv", recursive=True))
